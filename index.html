@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1 a 1000 Energéticos ⚡</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fontes Google: Chakra Petch (Display Gamer/Energético), Inter e JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js para gráficos de evolução -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Canvas Confetti para celebração de marcos e meta -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- Conversor HEIC/HEIF (fotos de iPhone) para JPEG no navegador -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+
+  <script>
+    // Definido antes do body para que o onerror das imagens funcione antes do carregamento do script module
+    window.handleSmartImageFallback = function (imgEl, fallbackElementId) {
+      const listRaw = imgEl.getAttribute('data-fallbacks') || '';
+      const candidates = listRaw.split(',').map((s) => s.trim()).filter(Boolean);
+      const triedCount = Number(imgEl.getAttribute('data-tried') || '0');
+
+      if (triedCount < candidates.length) {
+        imgEl.setAttribute('data-tried', String(triedCount + 1));
+        imgEl.src = candidates[triedCount];
+        return;
+      }
+
+      imgEl.style.display = 'none';
+      if (fallbackElementId) {
+        const fb = document.getElementById(fallbackElementId);
+        if (fb) fb.classList.remove('hidden');
+      } else if (imgEl.nextElementSibling) {
+        imgEl.nextElementSibling.classList.remove('hidden');
+      }
+    };
+
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Chakra Petch', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            monster: {
+              neon: '#39ff14',
+              dark: '#070709',
+              card: '#0f1015',
+              border: '#1e202b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070709;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(57, 255, 20, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(244, 63, 94, 0.07) 0%, transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.07) 0%, transparent 40%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .neon-glow-green {
+      box-shadow: 0 0 25px rgba(57, 255, 20, 0.25), inset 0 0 12px rgba(57, 255, 20, 0.12);
+    }
+
+    .neon-text-green {
+      text-shadow: 0 0 16px rgba(57, 255, 20, 0.55);
+    }
+
+    .glass-panel {
+      background: rgba(15, 16, 21, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Animação de pulso elétrico na barra de progresso */
+    @keyframes electricFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .electric-bar {
+      background: linear-gradient(90deg, #16a34a, #39ff14, #a3e635, #39ff14);
+      background-size: 200% 200%;
+      animation: electricFlow 3s ease infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.22); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.15); }
+    }
+
+    .animate-heartbeat {
+      display: inline-block;
+      animation: heartbeat 1.4s infinite;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222634;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #39ff14;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black pb-20">
+
+  <!-- Toast de Notificação Flutuante -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  <!-- ========================================================= -->
+  <!-- CABEÇALHO / BARRA SUPERIOR                                -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Marca & Status -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#39ff14]/15 border border-[#39ff14]/50 flex items-center justify-center neon-glow-green relative shrink-0">
+          <svg class="w-6 h-6 text-[#39ff14]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+          </svg>
+          <span class="absolute -bottom-1 -right-1 text-[10px] bg-black px-1 rounded border border-[#39ff14]/40 font-mono text-[#39ff14]">1KV</span>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-xl sm:text-2xl tracking-wide text-white flex items-center gap-2">
+            <span class="text-[#39ff14] neon-text-green">1 a 1000</span> Energéticos
+          </h1>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncStatusText">Conectando squad...</span>
+            <span>•</span>
+            <span id="startDateLabel">Início: 10/12/2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicadores Rápidos (BPM / Cafeína / Configuração de Data) -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-3 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="animate-heartbeat text-rose-500 text-sm">💓</span>
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase leading-none">Batimentos</p>
+              <p id="bpmDisplay" class="font-mono font-bold text-rose-400 text-sm">74 <span class="text-[10px]">BPM</span></p>
+            </div>
+          </div>
+          <div class="h-6 w-[1px] bg-slate-800"></div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-amber-400 text-sm">⚡</span>
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase leading-none">Cafeína Total</p>
+              <p id="headerCaffeineDisplay" class="font-mono font-bold text-amber-300 text-sm">0 <span class="text-[10px]">mg</span></p>
+            </div>
+          </div>
+          <div class="h-6 w-[1px] bg-slate-800 hidden sm:block"></div>
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span class="text-cyan-400 text-sm">❄️</span>
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase leading-none">Taurina</p>
+              <p id="headerTaurineDisplay" class="font-mono font-bold text-cyan-300 text-sm">0.0 <span class="text-[10px]">g</span></p>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="openSettingsModal()" title="Configurar Data de Início do Desafio" class="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-[#39ff14] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- BANNER DE CAPA OFICIAL FIXA (Capa.jpeg)                   -->
+  <!-- ========================================================= -->
+  <section class="max-w-7xl mx-auto px-4 pt-5">
+    <div class="relative rounded-3xl overflow-hidden border border-[#39ff14]/35 bg-[#070709] shadow-[0_0_40px_rgba(57,255,20,0.12)] group">
+      <!-- Botão discreto para escolher/sincronizar capa caso o arquivo local não seja encontrado -->
+      <label title="Carregar imagem de capa" class="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-black border border-slate-700 hover:border-[#39ff14] text-xs font-mono text-slate-200 hover:text-[#39ff14] cursor-pointer transition flex items-center gap-1.5 opacity-80 hover:opacity-100">
+        <span>🖼️ Trocar Capa</span>
+        <input type="file" accept="image/*" class="hidden" onchange="handleCoverPhotoUpload(event)" />
+      </label>
+
+      <!-- Imagem de Capa Fixa: Proporção original completa em celular e computador sem cortar -->
+      <div class="w-full flex justify-center items-center bg-[#070709]">
+        <img id="heroCoverImage"
+             src="./Capa.jpeg"
+             data-fallbacks="./capa.jpeg,./Capa.jpg,./capa.jpg,./Capa.png,./capa.png"
+             alt="Monster 1000 - Three Players. One Thousand Cans."
+             style="width: 100%; max-width: 1280px; height: auto; object-fit: contain;"
+             class="block transition duration-500"
+             onerror="handleSmartImageFallback(this, 'heroFallbackArt')" />
+      </div>
+
+      <!-- Fallback SVG caso Capa.jpeg não seja encontrada -->
+      <div id="heroFallbackArt" class="hidden w-full min-h-[220px] sm:min-h-[290px] bg-gradient-to-br from-[#070709] via-[#0d1f0d] to-[#070709] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(57,255,20,0.18),transparent_65%)]"></div>
+        <div class="relative z-10 flex items-center gap-3 text-4xl sm:text-5xl mb-3">
+          <span>⚡</span><span>🔋</span><span>🏆</span>
+        </div>
+        <h2 class="relative z-10 font-display font-extrabold text-2xl sm:text-4xl tracking-wider text-white drop-shadow-[0_0_15px_rgba(57,255,20,0.5)]">
+          MONSTER <span class="text-[#39ff14]">1000</span>
+        </h2>
+        <p class="relative z-10 font-mono text-xs sm:text-sm tracking-[0.25em] text-slate-300 mt-1 uppercase">
+          THREE PLAYERS. ONE THOUSAND CANS.
+        </p>
+      </div>
+
+      <!-- Barra de Identificação do Squad abaixo da imagem para não cortar nem cobrir a arte -->
+      <div class="px-4 sm:px-6 py-3 bg-[#09090d] border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-mono text-slate-300 uppercase tracking-widest">THREE PLAYERS. ONE THOUSAND CANS.</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-mono">
+          <span class="px-2.5 py-1 rounded-lg bg-black/80 border border-[#39ff14]/40 text-[#39ff14] font-bold">Kauan Maylon</span>
+          <span class="px-2.5 py-1 rounded-lg bg-black/80 border border-[#f43f5e]/40 text-rose-300 font-bold">Ana Flavia</span>
+          <span class="px-2.5 py-1 rounded-lg bg-black/80 border border-[#06b6d4]/40 text-cyan-300 font-bold">Emilie Maki</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- CONTEÚDO PRINCIPAL                                        -->
+  <!-- ========================================================= -->
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 1. HERO DO DESAFIO: CONTADOR GIGANTE + MEDIDOR DE VOLTAGEM -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-7 border border-slate-800/90 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-64 h-64 bg-[#39ff14]/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Contador Principal -->
+        <div class="lg:col-span-6 space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#39ff14]/10 border border-[#39ff14]/30 text-[#39ff14] text-xs font-mono font-bold">
+            <span>🛡️ DESAFIO ANUAL • 365 DIAS</span>
+            <span id="statusBadgeHero" class="px-2 py-0.5 rounded-full bg-black/50 text-white">MODO NORMAL</span>
+          </div>
+
+          <div class="flex items-baseline gap-3 flex-wrap pt-1">
+            <span id="totalCansHero" class="font-display font-extrabold text-6xl sm:text-7xl tracking-tight text-white neon-text-green">000</span>
+            <span class="font-display font-bold text-2xl sm:text-3xl text-slate-500">/ 1000</span>
+            <span id="percentageHero" class="px-2.5 py-1 rounded-xl bg-[#39ff14]/15 text-[#39ff14] font-mono font-bold text-sm sm:text-base border border-[#39ff14]/30">
+              0.0%
+            </span>
+          </div>
+
+          <p id="motivationSubtext" class="text-sm text-slate-300">
+            ⚡ Meta ideal: <strong class="text-white">2,74 latas/dia</strong> entre Ana Flavia, Emilie Maki e Kauan Maylon.
+          </p>
+        </div>
+
+        <!-- Métricas de Ritmo (Pace do Ano) -->
+        <div class="lg:col-span-6 grid grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3.5 text-center">
+            <p class="text-[11px] font-mono uppercase text-slate-400">Dias Restantes</p>
+            <p id="daysRemainingStat" class="font-display font-bold text-2xl sm:text-3xl text-cyan-400 mt-1">365</p>
+            <p id="daysElapsedSub" class="text-[11px] text-slate-500 mt-0.5">Dia 1 / 365</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3.5 text-center">
+            <p class="text-[11px] font-mono uppercase text-slate-400">Ritmo Atual</p>
+            <p id="currentPaceStat" class="font-display font-bold text-2xl sm:text-3xl text-[#39ff14] mt-1">0.00</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">latas / dia</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3.5 text-center">
+            <p class="text-[11px] font-mono uppercase text-slate-400">Ritmo Alvo</p>
+            <p id="requiredPaceStat" class="font-display font-bold text-2xl sm:text-3xl text-amber-400 mt-1">2.74</p>
+            <p id="remainingCansSub" class="text-[11px] text-slate-500 mt-0.5">Faltam 1000</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Alta Voltagem (0V a 1000V) -->
+      <div class="mt-6 space-y-2">
+        <div class="flex justify-between items-center text-xs font-mono">
+          <span class="text-slate-400 flex items-center gap-1.5">
+            <span class="text-[#39ff14]">🔋</span> CARGA DA BATERIA DE ALTA TENSÃO
+          </span>
+          <span id="voltageLabel" class="font-bold text-[#39ff14]">0V / 1000V</span>
+        </div>
+
+        <div class="relative h-6 rounded-2xl bg-slate-950 border border-slate-800 p-1 overflow-hidden">
+          <!-- Marcos de voltagem -->
+          <div class="absolute inset-0 flex justify-between px-[25%] pointer-events-none z-10">
+            <div class="w-[1px] h-full bg-slate-700/70"></div>
+            <div class="w-[1px] h-full bg-slate-700/70"></div>
+            <div class="w-[1px] h-full bg-slate-700/70"></div>
+          </div>
+
+          <!-- Preenchimento dinâmico -->
+          <div id="voltageProgressBar" class="h-full rounded-xl electric-bar transition-all duration-700 ease-out flex items-center justify-end pr-2" style="width: 1%;">
+            <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
+          </div>
+        </div>
+
+        <div class="flex justify-between text-[10px] font-mono text-slate-500 px-1">
+          <span>0 (OFF)</span>
+          <span class="text-emerald-400/80">250 (CARGA)</span>
+          <span class="text-amber-400/80">500 (SUPER CHOQUE ⚡)</span>
+          <span class="text-orange-400/80">750 (SOBRECARGA)</span>
+          <span class="text-rose-500 font-bold">1000 (INFARTO 💀🏆)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SQUAD DE ALTA VOLTAGEM (SELETOR DE USUÁRIO + PLACAR INDIVIDUAL) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2">
+          <span class="text-[#39ff14]">👾</span> SQUAD DE ALTA VOLTAGEM
+        </h2>
+        <span class="text-xs text-slate-400">Clique no avatar para selecionar quem vai registrar</span>
+      </div>
+
+      <div id="squadCardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Renderizado via JavaScript -->
+      </div>
+    </section>
+
+    <!-- 3. ESTAÇÃO DE REGISTRO RÁPIDO (CARREGAR BATERIA) -->
+    <section>
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-5">
+        <div class="space-y-2 border-b border-slate-800/80 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[#39ff14]/15 border border-[#39ff14]/40 flex items-center justify-center text-[#39ff14]">🔋</span>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-white tracking-wide">CARREGAR BATERIA</h2>
+          </div>
+          <div>
+            <span id="activeUserPill" class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">
+              Piloto: Kauan Maylon
+            </span>
+          </div>
+        </div>
+
+        <!-- 01 // QUEM ESTÁ TOMANDO? -->
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">01 // QUEM ESTÁ TOMANDO?</label>
+          <div id="quickUserSelector" class="grid grid-cols-3 gap-2.5">
+            <!-- Cards gerados via JS -->
+          </div>
+        </div>
+
+        <!-- CARTÃO ESCANEAR LATA COM IA (VISION AI) -->
+        <div class="rounded-2xl bg-[#07150a] border border-[#39ff14]/35 p-4 space-y-3.5 shadow-[inset_0_0_25px_rgba(57,255,20,0.06)]">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#39ff14]/10 border border-[#39ff14]/40 flex items-center justify-center text-[#39ff14] shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m8-16h2a2 2 0 012 2v2m0 8v2a2 2 0 01-2 2h-2" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-sm text-white uppercase tracking-wide leading-tight">ESCANEAR LATA COM IA</h3>
+                <p class="text-xs text-slate-300/90 mt-1 leading-relaxed">
+                  Tire uma foto da lata ou escolha da galeria. A IA identifica a marca e o sabor na hora!
+                </p>
+              </div>
+            </div>
+            <span class="px-2 py-1 rounded-lg bg-[#39ff14]/10 border border-[#39ff14]/35 text-[#39ff14] font-mono text-[10px] font-bold uppercase text-center leading-tight shrink-0">
+              VISION<br />AI
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="py-3.5 px-4 rounded-2xl bg-[#39ff14] hover:bg-[#32e012] active:scale-[0.99] text-black font-display font-extrabold text-xs sm:text-sm tracking-wider uppercase cursor-pointer transition flex items-center justify-center gap-2.5 shadow-[0_0_20px_rgba(57,255,20,0.3)]">
+              <span class="text-base">📷</span>
+              <span>ABRIR CÂMERA</span>
+              <input type="file" id="canCameraInput" accept="image/*,.heic,.heif" capture="environment" class="hidden" onchange="handleCaptureCanPhoto(event)" />
+            </label>
+
+            <label class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-[#39ff14] border border-[#39ff14]/50 font-display font-extrabold text-xs sm:text-sm tracking-wider uppercase cursor-pointer transition flex items-center justify-center gap-2.5">
+              <span class="text-base">🖼️</span>
+              <span>ESCOLHER DA GALERIA</span>
+              <input type="file" id="canGalleryInput" accept="image/*,.heic,.heif" class="hidden" onchange="handleCaptureCanPhoto(event)" />
+            </label>
+          </div>
+
+          <!-- Pré-visualização da Foto Capturada ou Anexada -->
+          <div id="capturedPhotoPreviewBox" class="hidden rounded-xl bg-black/70 border border-[#39ff14]/40 p-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="capturedPhotoThumb" src="" alt="Foto da lata" class="w-12 h-12 rounded-lg object-contain bg-black border border-slate-800 shrink-0" />
+              <div class="min-w-0">
+                <p id="aiScanStatusTitle" class="text-xs font-display font-bold text-[#39ff14]">🤖 Analisando lata...</p>
+                <p id="aiScanStatusSub" class="text-[11px] text-slate-400 truncate">Identificando marca e sabor...</p>
+              </div>
+            </div>
+            <button type="button" onclick="clearCapturedCanPhoto()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[11px] font-mono shrink-0">
+              Remover
+            </button>
+          </div>
+        </div>
+
+        <!-- 02 // SELECIONE A MARCA -->
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">02 // SELECIONE A MARCA</label>
+          <div id="brandSelector" class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectBrand('Monster')" data-brand="Monster" class="brand-btn py-3.5 px-3 rounded-2xl border border-[#39ff14] bg-[#39ff14]/10 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="w-8 h-8 rounded-lg bg-[#39ff14]/15 border border-[#39ff14]/40 flex items-center justify-center font-display font-extrabold text-sm text-[#39ff14]">M</span>
+              <span class="font-display font-bold text-xs text-white uppercase tracking-wider">MONSTER</span>
+            </button>
+
+            <button type="button" onclick="selectBrand('Baly')" data-brand="Baly" class="brand-btn py-3.5 px-3 rounded-2xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="w-8 h-8 rounded-lg bg-orange-500/15 border border-orange-500/40 flex items-center justify-center font-display font-extrabold text-sm text-orange-400">B</span>
+              <span class="font-display font-bold text-xs text-slate-300 uppercase tracking-wider">BALY</span>
+            </button>
+
+            <button type="button" onclick="selectBrand('Red Bull')" data-brand="Red Bull" class="brand-btn py-3.5 px-3 rounded-2xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-center font-display font-extrabold text-xs text-sky-400">RB</span>
+              <span class="font-display font-bold text-xs text-slate-300 uppercase tracking-wider">RED BULL</span>
+            </button>
+
+            <button type="button" onclick="selectBrand('Outra Marca')" data-brand="Outra Marca" class="brand-btn py-3.5 px-3 rounded-2xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-sm text-amber-400">⚡</span>
+              <span class="font-display font-bold text-xs text-slate-300 uppercase tracking-wider">OUTRA MARCA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 03 // SABOR (MARCA) -->
+        <div class="space-y-2.5">
+          <label id="flavorSectionLabel" for="flavorInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+            03 // SABOR (<span class="text-[#39ff14] font-bold">MONSTER</span>)
+          </label>
+
+          <!-- Chips rápidos de sabor dinâmicos por marca -->
+          <div id="flavorChipsContainer" class="flex flex-wrap gap-1.5">
+            <!-- Gerado via JS -->
+          </div>
+
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">🧪</span>
+            <input id="flavorInput" type="text" list="flavorSuggestions" placeholder="Escolha um sabor acima ou digite o nome..."
+              class="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#39ff14]" />
+            <datalist id="flavorSuggestions">
+              <option value="Original"></option>
+              <option value="Mango Loco"></option>
+              <option value="Ultra White (Zero)"></option>
+              <option value="Pipeline Punch"></option>
+              <option value="Pacific Punch"></option>
+              <option value="Khaotic"></option>
+              <option value="Ultra Violet"></option>
+              <option value="Ultra Fiesta"></option>
+              <option value="Dragon Ice Tea"></option>
+              <option value="Melancia"></option>
+              <option value="Tropical"></option>
+              <option value="Maçã Verde"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- 04 // OBSERVAÇÃO / NÍVEL DE PERIGO (OPCIONAL) + VOLUME/QTD DISCRETOS -->
+        <div class="space-y-2.5">
+          <label for="observationInput" class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+            04 // OBSERVAÇÃO / NÍVEL DE PERIGO (OPCIONAL)
+          </label>
+          <input id="observationInput" type="text" placeholder="Ex: Lata 473ml gelada, virando madrugada"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#39ff14]" />
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <select id="volumeSelect" aria-label="Volume" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300 focus:outline-none focus:border-[#39ff14]">
+              <option value="473" selected>473 ml (Latão)</option>
+              <option value="250">250 ml (Lata)</option>
+              <option value="355">355 ml (Média)</option>
+              <option value="500">500 ml (Garrafa)</option>
+              <option value="2000">2000 ml (2L - 4 doses)</option>
+            </select>
+
+            <div class="flex items-center justify-between px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800">
+              <button type="button" onclick="changeQty(-1)" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">-</button>
+              <span class="text-xs font-mono text-slate-400">Qtd: <strong id="qtyDisplay" class="text-[#39ff14] text-sm">1</strong></span>
+              <button type="button" onclick="changeQty(1)" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botão Principal Gradiente Verde -> Amarelo -->
+        <button type="button" id="submitCanBtn" onclick="handleRegisterCan()"
+          style="background: linear-gradient(90deg, #39ff14 0%, #eab308 100%);"
+          class="w-full py-3.5 px-5 rounded-2xl hover:brightness-105 active:scale-[0.99] text-black font-display font-extrabold text-sm sm:text-base tracking-wider uppercase shadow-[0_0_25px_rgba(57,255,20,0.3)] transition flex items-center justify-center gap-2.5">
+          <span>⚡</span>
+          <span>REGISTRAR ENERGÉTICO (+1)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. PAINEL DE IMPOSTORES (RANKING DE QUEM REGISTROU NÃO-MONSTER) -->
+    <section id="impostorsPanelSection" class="glass-panel rounded-3xl p-5 sm:p-6 border border-rose-500/35 relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-56 h-56 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-xl">
+            🚨
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2">
+              PAINEL DE IMPOSTORES
+              <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px] uppercase">
+                NÃO-MONSTER DETECTADO
+              </span>
+            </h2>
+            <p class="text-xs text-slate-400">
+              Monitoramento automático de qualquer lata fora da marca <strong class="text-[#39ff14]">Monster</strong> (Baly, Red Bull, Outros).
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-950/60 border border-rose-500/30 font-mono text-xs">
+          <span class="text-slate-400">Total Infrações:</span>
+          <span id="impostorTotalCount" class="font-extrabold text-rose-400 text-sm">0</span>
+        </div>
+      </div>
+
+      <!-- Cards individuais de suspeita / ranking de impostores -->
+      <div id="impostorsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <!-- Renderizado via JS -->
+      </div>
+
+      <!-- Últimas ocorrências impostoras -->
+      <div id="impostorLogsContainer" class="mt-4 pt-4 border-t border-slate-800/80 hidden">
+        <p class="text-[11px] font-mono uppercase text-rose-300/90 mb-2">🕵️ Últimas Latas Fora do Padrão Monster:</p>
+        <div id="impostorLogsList" class="flex flex-wrap gap-2">
+          <!-- Badges de infrações recentes -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TELEMETRIA & GRÁFICO DO SQUAD -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-6 border border-slate-800 flex flex-col justify-between space-y-5">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
+            <span class="text-cyan-400">📊</span> TELEMETRIA & RANKING DO SQUAD
+          </h2>
+          <span class="text-[11px] font-mono text-slate-400">REAL-TIME</span>
+        </div>
+
+        <!-- Canvas do Gráfico -->
+        <div class="h-52 w-full bg-slate-950/70 rounded-2xl p-3 border border-slate-800/80">
+          <canvas id="squadChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Estatísticas de Consumo Químico -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5">
+          <p class="text-[11px] font-mono text-slate-400 uppercase">Volume Líquido</p>
+          <p id="totalLitersStat" class="font-display font-bold text-xl text-cyan-300 mt-1">0.0 <span class="text-xs font-normal">Litros</span></p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5">
+          <p class="text-[11px] font-mono text-slate-400 uppercase">Cafeína Pura</p>
+          <p id="totalCaffeineGramsStat" class="font-display font-bold text-xl text-amber-300 mt-1">0.00 <span class="text-xs font-normal">g</span></p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5">
+          <p class="text-[11px] font-mono text-slate-400 uppercase">Marca Favorita</p>
+          <p id="topBrandStat" class="font-display font-bold text-lg text-[#39ff14] mt-1 truncate">Monster</p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5">
+          <p class="text-[11px] font-mono text-slate-400 uppercase">Dias com Registro</p>
+          <p id="streakStat" class="font-display font-bold text-lg text-rose-400 mt-1">0 dias</p>
+        </div>
+      </div>
+
+      <!-- Botão de Compartilhar Resumo no WhatsApp -->
+      <button type="button" onclick="copySquadSummary()" class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-slate-200 hover:text-[#39ff14] transition flex items-center justify-center gap-2">
+        <span>📲 Copiar Placar para WhatsApp do Squad</span>
+      </button>
+    </section>
+
+    <!-- 6. CONQUISTAS DO DESAFIO (BADGES DE VOLTAGEM) -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-6 border border-slate-800">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
+          <span class="text-amber-400">🏅</span> CONQUISTAS DE VOLTAGEM
+        </h2>
+        <span id="unlockedBadgesCounter" class="text-xs font-mono text-slate-400">0 / 6 desbloqueadas</span>
+      </div>
+
+      <div id="badgesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- 6. HISTÓRICO AO VIVO DO SQUAD -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-6 border border-slate-800">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
+            <span class="text-[#39ff14]">📜</span> LOG DE CARREGAMENTOS (HISTÓRICO AO VIVO)
+          </h2>
+          <p class="text-xs text-slate-400">Sincronizado instantaneamente entre Ana Flavia, Emilie Maki e Kauan Maylon</p>
+        </div>
+
+        <!-- Filtro por Pessoa -->
+        <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-800 text-xs">
+          <button onclick="setHistoryFilter('ALL')" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl bg-[#39ff14] text-black font-bold transition">Todos</button>
+          <button onclick="setHistoryFilter('Ana Flavia')" data-filter="Ana Flavia" class="filter-btn px-3 py-1.5 rounded-xl text-slate-300 hover:text-white transition">Ana Flavia</button>
+          <button onclick="setHistoryFilter('Emilie Maki')" data-filter="Emilie Maki" class="filter-btn px-3 py-1.5 rounded-xl text-slate-300 hover:text-white transition">Emilie Maki</button>
+          <button onclick="setHistoryFilter('Kauan Maylon')" data-filter="Kauan Maylon" class="filter-btn px-3 py-1.5 rounded-xl text-slate-300 hover:text-white transition">Kauan Maylon</button>
+        </div>
+      </div>
+
+      <div id="historyFeed" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+        <!-- Lista gerada via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DE CONFIGURAÇÃO DA DATA DE INÍCIO                   -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-slate-700 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-white">⚙️ Configurar Desafio Anual</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Defina a data oficial de início do desafio de 365 dias para calcular o ritmo diário necessário do squad.
+      </p>
+
+      <div>
+        <label for="challengeStartDateInput" class="block text-xs font-mono text-slate-300 mb-1.5">Data de Início</label>
+        <input type="date" id="challengeStartDateInput" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#39ff14]" />
+      </div>
+
+      <div>
+        <label for="geminiApiKeyInput" class="block text-xs font-mono text-slate-300 mb-1.5">🤖 Chave API Google Gemini (começa com AIzaSy...)</label>
+        <input type="text" id="geminiApiKeyInput" placeholder="Cole sua chave AIzaSy... para leitura de fotos" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-[#39ff14]" />
+        <p class="text-[11px] text-slate-500 mt-1">Sincronizada automaticamente para todo o squad reconhecer latas pela foto.</p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-2xl bg-slate-900 text-slate-300 text-xs font-bold hover:bg-slate-800">Cancelar</button>
+        <button type="button" onclick="saveChallengeSettings()" class="px-4 py-2 rounded-2xl bg-[#39ff14] text-black text-xs font-extrabold hover:bg-[#32e012]">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LÓGICA DA APLICAÇÃO + FIREBASE FIRESTORE REALTIME         -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      deleteDoc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // =========================================================================
+    // 1. CONFIGURAÇÃO E CONSTANTES DO DESAFIO
+    // =========================================================================
+    const GOAL_TOTAL = 1000;
+    const LOCAL_STORAGE_KEY = 'monster_1000_squad_entries_v1';
+    const LOCAL_CONFIG_KEY = 'monster_1000_squad_config_v1';
+    const LOCAL_AVATARS_KEY = 'monster_1000_squad_avatars_v1';
+    const LOCAL_COVER_KEY = 'monster_1000_squad_cover_v1';
+
+    const SQUAD_MEMBERS = [
+      {
+        id: 'Ana Flavia',
+        name: 'Ana Flavia',
+        role: 'Alta Voltagem Pink',
+        color: '#f43f5e',
+        bgClass: 'bg-rose-500/15',
+        borderClass: 'border-rose-500',
+        ringClass: 'ring-rose-500/40',
+        textClass: 'text-rose-400',
+        avatarFile: './ana.jpeg',
+        avatarFallbacks: ['./Ana.jpeg', './ana.jpg', './Ana.jpg', './ana.png'],
+        initials: 'AF'
+      },
+      {
+        id: 'Emilie Maki',
+        name: 'Emilie Maki',
+        role: 'Sobrecarga Ciano',
+        color: '#06b6d4',
+        bgClass: 'bg-cyan-500/15',
+        borderClass: 'border-cyan-500',
+        ringClass: 'ring-cyan-500/40',
+        textClass: 'text-cyan-400',
+        avatarFile: './emilie.jpeg',
+        avatarFallbacks: ['./Emilie.jpeg', './emilie.jpg', './Emilie.jpg', './emilie.png'],
+        initials: 'EM'
+      },
+      {
+        id: 'Kauan Maylon',
+        name: 'Kauan Maylon',
+        role: 'Núcleo Verde 1000V',
+        color: '#39ff14',
+        bgClass: 'bg-[#39ff14]/15',
+        borderClass: 'border-[#39ff14]',
+        ringClass: 'ring-[#39ff14]/40',
+        textClass: 'text-[#39ff14]',
+        avatarFile: './kauan.jpeg',
+        avatarFallbacks: ['./Kauan.jpeg', './kauan.jpg', './Kauan.jpg', './kauan.png'],
+        initials: 'KM'
+      }
+    ];
+
+    const BRAND_PROFILES = {
+      'Monster': {
+        icon: '🦖',
+        defaultMl: 473,
+        caffeinePer100Ml: 33.8, // ~160mg por 473ml
+        taurinePer100Ml: 400,   // ~1892mg por 473ml
+        badgeColor: 'text-[#39ff14] border-[#39ff14]/40 bg-[#39ff14]/10'
+      },
+      'Baly': {
+        icon: '🌴',
+        defaultMl: 473,
+        caffeinePer100Ml: 32.0, // ~151mg por 473ml
+        taurinePer100Ml: 400,
+        badgeColor: 'text-amber-300 border-amber-400/40 bg-amber-400/10'
+      },
+      'Red Bull': {
+        icon: '🐂',
+        defaultMl: 250,
+        caffeinePer100Ml: 32.0, // 80mg por 250ml
+        taurinePer100Ml: 400,
+        badgeColor: 'text-sky-300 border-sky-400/40 bg-sky-400/10'
+      },
+      'Outra Marca': {
+        icon: '🧪',
+        defaultMl: 473,
+        caffeinePer100Ml: 32.0,
+        taurinePer100Ml: 400,
+        badgeColor: 'text-purple-300 border-purple-400/40 bg-purple-400/10'
+      }
+    };
+
+    const BRAND_FLAVORS = {
+      'Monster': ['Original', 'Mango Loco', 'Ultra White (Zero)', 'Pipeline Punch', 'Pacific Punch', 'Khaotic', 'Ultra Violet', 'Ultra Fiesta', 'Dragon Ice Tea', 'Outro'],
+      'Baly': ['Tradicional', 'Melancia', 'Tropical', 'Maçã Verde', 'Morango e Pêssego', 'Coco e Açaí', 'Outro'],
+      'Red Bull': ['Tradicional', 'Sugarfree', 'Tropical', 'Melancia', 'Pitaya', 'Coco e Açaí', 'Outro'],
+      'Outra Marca': ['Tradicional', 'Tropical', 'Maçã Verde', 'Melancia', 'Outro']
+    };
+
+    const MILESTONE_BADGES = [
+      { target: 1, icon: '⚡', title: 'Primeira Faísca', desc: 'Lata nº 1 do desafio aberta!' },
+      { target: 100, icon: '🔋', title: 'Centenário 100V', desc: '10% da meta anual concluída.' },
+      { target: 250, icon: '⚙️', title: 'Alta Voltagem', desc: 'Um quarto do caminho vencido.' },
+      { target: 500, icon: '🌩️', title: 'Super Choque', desc: 'Metade do ano! 500 latas!' },
+      { target: 750, icon: '☢️', title: 'Sobrecarga Total', desc: 'Reta final rumo ao milhar.' },
+      { target: 1000, icon: '🏆', title: 'Lendas 1000V', desc: '1000 energéticos concluídos!' }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO REATIVO DA APLICAÇÃO
+    // =========================================================================
+    const savedLocalAvatars = JSON.parse(localStorage.getItem(LOCAL_AVATARS_KEY) || '{}');
+    const savedLocalCover = localStorage.getItem(LOCAL_COVER_KEY) || '';
+
+    const state = {
+      selectedUser: 'Kauan Maylon',
+      selectedBrand: 'Monster',
+      quantity: 1,
+      historyFilter: 'ALL',
+      startDate: '2026-12-10',
+      geminiApiKey: localStorage.getItem('monster_1000_gemini_key_v1') || '',
+      entries: [],
+      customAvatars: savedLocalAvatars,
+      customCover: savedLocalCover,
+      pendingCanPhoto: null,
+      useCloud: false,
+      userId: null
+    };
+
+    if (state.customCover) {
+      applyCoverImageSource(state.customCover);
+    }
+
+    let db = null;
+    let auth = null;
+    let appId = 'desafio-1000-energeticos';
+    let chartInstance = null;
+
+    function normalizeMemberName(rawName) {
+      if (!rawName) return 'Kauan Maylon';
+      const lower = String(rawName).trim().toLowerCase();
+      if (lower.startsWith('ana')) return 'Ana Flavia';
+      if (lower.startsWith('emilie')) return 'Emilie Maki';
+      if (lower.startsWith('kauan')) return 'Kauan Maylon';
+      return rawName;
+    }
+
+    function applyCoverImageSource(srcUrl) {
+      const heroImg = document.getElementById('heroCoverImage');
+      const fallbackEl = document.getElementById('heroFallbackArt');
+      if (heroImg && srcUrl) {
+        heroImg.src = srcUrl;
+        heroImg.style.display = 'block';
+        if (fallbackEl) fallbackEl.classList.add('hidden');
+      }
+    }
+
+    function renderAvatarVisual(member, sizeClasses = 'w-14 h-14') {
+      const customSrc = state.customAvatars[member.id];
+      const primarySrc = customSrc || member.avatarFile;
+      const fallbackAttr = (member.avatarFallbacks || []).join(',');
+
+      return `
+        <div class="${sizeClasses} rounded-2xl overflow-hidden ${member.bgClass} border ${member.borderClass} flex items-center justify-center relative shrink-0 shadow-inner bg-black">
+          <img src="${primarySrc}"
+               data-fallbacks="${fallbackAttr}"
+               alt="${member.name}"
+               class="w-full h-full object-contain"
+               onerror="handleSmartImageFallback(this)" />
+          <span class="hidden font-display font-bold text-lg ${member.textClass}">${member.initials}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. INICIALIZAÇÃO DO FIREBASE (FIRESTORE REAL-TIME)
+    // =========================================================================
+    async function initBackend() {
+      const defaultFirebaseConfig = {
+        apiKey: "AIzaSyAyumeh0DJmIQ5-qekr1a46_RLpxw_SM0A",
+        authDomain: "desafio-1000-energeticos.firebaseapp.com",
+        projectId: "desafio-1000-energeticos",
+        storageBucket: "desafio-1000-energeticos.firebasestorage.app",
+        messagingSenderId: "156206285608",
+        appId: "1:156206285608:web:979bb2259f10224b91061d"
+      };
+
+      try {
+        const rawConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : defaultFirebaseConfig;
+
+        appId = typeof __app_id !== 'undefined' ? __app_id : 'desafio-1000-energeticos';
+
+        const app = initializeApp(rawConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            state.userId = user.uid;
+            state.useCloud = true;
+            updateSyncStatus(true);
+            subscribeToRealtimeData();
+          }
+        });
+      } catch (err) {
+        console.warn('Iniciando em modo local (LocalStorage):', err);
+        const reason = err?.code || err?.message || '';
+        loadFromLocalStorage();
+        updateSyncStatus(false, reason);
+        renderAll();
+      }
+    }
+
+    function updateSyncStatus(isOnline, errorDetail = '') {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncStatusText');
+      if (isOnline) {
+        dot.className = 'w-2 h-2 rounded-full bg-[#39ff14] shadow-[0_0_8px_#39ff14]';
+        text.textContent = 'ONLINE • Squad Sincronizado';
+        text.className = 'text-[#39ff14] font-medium';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = errorDetail
+          ? `Modo Local (${errorDetail})`
+          : 'Modo Local (Este Dispositivo)';
+        text.className = 'text-amber-300';
+      }
+    }
+
+    function subscribeToRealtimeData() {
+      if (!db) return;
+
+      const entriesRef = collection(db, 'artifacts', appId, 'public', 'data', 'energy_logs');
+      onSnapshot(
+        entriesRef,
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            items.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          items.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          state.entries = items;
+          saveToLocalStorage();
+          renderAll();
+        },
+        (error) => {
+          console.error('Erro na leitura do Firestore:', error);
+          loadFromLocalStorage();
+          updateSyncStatus(false, error?.code || 'firestore-error');
+          renderAll();
+        }
+      );
+
+      const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'challengeConfig');
+      onSnapshot(
+        configDocRef,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (data.startDate) {
+              state.startDate = data.startDate;
+              updateStartDateUI();
+            }
+            if (data.geminiApiKey) {
+              state.geminiApiKey = data.geminiApiKey;
+              localStorage.setItem('monster_1000_gemini_key_v1', data.geminiApiKey);
+              const keyInput = document.getElementById('geminiApiKeyInput');
+              if (keyInput) keyInput.value = data.geminiApiKey;
+            }
+            if (data.customCover) {
+              state.customCover = data.customCover;
+              localStorage.setItem(LOCAL_COVER_KEY, data.customCover);
+              applyCoverImageSource(data.customCover);
+            }
+            if (data.customAvatars && typeof data.customAvatars === 'object') {
+              state.customAvatars = { ...state.customAvatars, ...data.customAvatars };
+              localStorage.setItem(LOCAL_AVATARS_KEY, JSON.stringify(state.customAvatars));
+            }
+            renderAll();
+          }
+        },
+        (err) => console.warn('Aviso ao ler configurações:', err)
+      );
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const rawEntries = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (rawEntries) {
+          state.entries = JSON.parse(rawEntries);
+        }
+        const rawConfig = localStorage.getItem(LOCAL_CONFIG_KEY);
+        if (rawConfig) {
+          const cfg = JSON.parse(rawConfig);
+          if (cfg.startDate) state.startDate = cfg.startDate;
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+      }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.entries));
+        localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({ startDate: state.startDate }));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. UPLOAD & SINCRONIZAÇÃO DE CAPA E AVATARES
+    // =========================================================================
+    window.handleCoverPhotoUpload = async function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        showToast('🖼️ Processando imagem de capa...', 'info');
+        const compressedDataUrl = await compressImageToDataUrl(file, 450000);
+        state.customCover = compressedDataUrl;
+        localStorage.setItem(LOCAL_COVER_KEY, compressedDataUrl);
+        applyCoverImageSource(compressedDataUrl);
+
+        if (state.useCloud && db) {
+          await setDoc(
+            doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'challengeConfig'),
+            { customCover: compressedDataUrl, updatedAtMs: Date.now() },
+            { merge: true }
+          );
+          showToast('✅ Capa salva e sincronizada para todo o squad!', 'success');
+        } else {
+          showToast('✅ Capa atualizada!', 'success');
+        }
+      } catch (err) {
+        console.error('Erro ao subir capa:', err);
+        showToast('Não foi possível salvar a capa.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    window.handleAvatarPhotoUpload = async function (memberId, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        showToast(`📸 Atualizando foto de ${memberId}...`, 'info');
+        const compressedDataUrl = await compressImageToDataUrl(file, 140000);
+        state.customAvatars[memberId] = compressedDataUrl;
+        localStorage.setItem(LOCAL_AVATARS_KEY, JSON.stringify(state.customAvatars));
+        renderAll();
+
+        if (state.useCloud && db) {
+          await setDoc(
+            doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'challengeConfig'),
+            { customAvatars: state.customAvatars, updatedAtMs: Date.now() },
+            { merge: true }
+          );
+          showToast(`✅ Foto de ${memberId} sincronizada com o squad!`, 'success');
+        } else {
+          showToast(`✅ Foto de ${memberId} atualizada!`, 'success');
+        }
+      } catch (err) {
+        console.error('Erro ao subir avatar:', err);
+        showToast('Não foi possível atualizar a foto.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    // =========================================================================
+    // 5. AÇÕES DO USUÁRIO (SELEÇÃO, REGISTRO, EXCLUSÃO)
+    // =========================================================================
+    window.selectUser = function (userName) {
+      state.selectedUser = normalizeMemberName(userName);
+      const member = SQUAD_MEMBERS.find((m) => m.id === state.selectedUser) || SQUAD_MEMBERS[2];
+      const pill = document.getElementById('activeUserPill');
+      if (pill) {
+        pill.textContent = `Piloto: ${state.selectedUser}`;
+        pill.className = `inline-block px-3 py-1 rounded-full text-xs font-mono font-bold ${member.bgClass} ${member.textClass} border ${member.borderClass}/40`;
+      }
+      renderSquadCards();
+      renderQuickUserSelector();
+    };
+
+    window.selectBrand = function (brandName) {
+      state.selectedBrand = brandName;
+      const profile = BRAND_PROFILES[brandName] || BRAND_PROFILES['Monster'];
+      document.getElementById('volumeSelect').value = String(profile.defaultMl);
+
+      const brandLabelColor =
+        brandName === 'Monster' ? 'text-[#39ff14]' :
+        brandName === 'Baly' ? 'text-orange-400' :
+        brandName === 'Red Bull' ? 'text-sky-400' : 'text-amber-400';
+
+      const flavorLabel = document.getElementById('flavorSectionLabel');
+      if (flavorLabel) {
+        flavorLabel.innerHTML = `03 // SABOR (<span class="${brandLabelColor} font-bold">${brandName.toUpperCase()}</span>)`;
+      }
+
+      document.querySelectorAll('.brand-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-brand') === brandName;
+        if (isCurrent) {
+          btn.className = 'brand-btn py-3.5 px-3 rounded-2xl border border-[#39ff14] bg-[#39ff14]/10 text-center transition flex flex-col items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(57,255,20,0.12)]';
+        } else {
+          btn.className = 'brand-btn py-3.5 px-3 rounded-2xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 text-center transition flex flex-col items-center justify-center gap-1.5';
+        }
+      });
+
+      renderFlavorChips();
+    };
+
+    function renderFlavorChips() {
+      const container = document.getElementById('flavorChipsContainer');
+      if (!container) return;
+      const flavors = BRAND_FLAVORS[state.selectedBrand] || BRAND_FLAVORS['Monster'];
+      const currentVal = (document.getElementById('flavorInput')?.value || '').trim().toLowerCase();
+
+      container.innerHTML = flavors.map((fl) => {
+        const isActive = currentVal === fl.toLowerCase();
+        return `
+          <button type="button" onclick="setFlavor('${fl}')"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+              isActive
+                ? 'bg-[#39ff14]/20 border-[#39ff14] text-[#39ff14] font-bold'
+                : 'bg-slate-950/90 border-slate-800 hover:border-slate-600 text-slate-300'
+            }">
+            ${fl}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.setFlavor = function (flavorText) {
+      const input = document.getElementById('flavorInput');
+      if (flavorText === 'Outro') {
+        input.value = '';
+        input.focus();
+      } else {
+        input.value = flavorText;
+      }
+      renderFlavorChips();
+    };
+
+    window.changeQty = function (delta) {
+      state.quantity = Math.max(1, Math.min(20, state.quantity + delta));
+      document.getElementById('qtyDisplay').textContent = String(state.quantity);
+      const btn = document.getElementById('submitCanBtn');
+      btn.innerHTML = `<span>⚡</span><span>REGISTRAR ENERGÉTICO (+${state.quantity})</span>`;
+    };
+
+    window.setHistoryFilter = function (filterValue) {
+      state.historyFilter = filterValue;
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-filter') === filterValue;
+        btn.className = active
+          ? 'filter-btn px-3 py-1.5 rounded-xl bg-[#39ff14] text-black font-bold transition'
+          : 'filter-btn px-3 py-1.5 rounded-xl text-slate-300 hover:text-white transition';
+      });
+      renderHistoryFeed();
+    };
+
+    window.handleRegisterCan = async function () {
+      const btn = document.getElementById('submitCanBtn');
+      const flavorRaw = document.getElementById('flavorInput').value.trim();
+      const obsRaw = (document.getElementById('observationInput')?.value || '').trim();
+      const volumeMl = Number(document.getElementById('volumeSelect').value) || 473;
+      const qty = state.quantity;
+      const brand = state.selectedBrand;
+      const user = state.selectedUser;
+
+      const profile = BRAND_PROFILES[brand] || BRAND_PROFILES['Monster'];
+      const caffeineMg = Math.round((volumeMl / 100) * profile.caffeinePer100Ml) * qty;
+      const taurineMg = Math.round((volumeMl / 100) * profile.taurinePer100Ml) * qty;
+
+      const previousTotal = state.entries.reduce((acc, item) => acc + (Number(item.quantity) || 1), 0);
+      const newTotal = previousTotal + qty;
+
+      const entryPayload = {
+        user,
+        brand,
+        flavor: flavorRaw || 'Original',
+        observation: obsRaw,
+        volumeMl,
+        quantity: qty,
+        caffeineMg,
+        taurineMg,
+        photoDataUrl: state.pendingCanPhoto || '',
+        createdAtMs: Date.now()
+      };
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      try {
+        if (state.useCloud && db) {
+          const entriesRef = collection(db, 'artifacts', appId, 'public', 'data', 'energy_logs');
+          await addDoc(entriesRef, {
+            ...entryPayload,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          state.entries.unshift({
+            id: 'local_' + Date.now(),
+            ...entryPayload
+          });
+          saveToLocalStorage();
+          renderAll();
+        }
+
+        if (brand !== 'Monster') {
+          showToast(`🚨 IMPOSTOR DETECTADO! ${user} registrou ${brand} (+${qty})!`, 'error');
+        } else {
+          showToast(`⚡ +${qty} ${brand} (${entryPayload.flavor}) registrado para ${user}!`, 'success');
+        }
+        checkMilestoneCelebration(previousTotal, newTotal);
+
+        // Resetar quantidade, sabor, observação e foto anexada
+        state.quantity = 1;
+        document.getElementById('qtyDisplay').textContent = '1';
+        document.getElementById('flavorInput').value = '';
+        if (document.getElementById('observationInput')) document.getElementById('observationInput').value = '';
+        clearCapturedCanPhoto();
+        renderFlavorChips();
+        btn.innerHTML = '<span>⚡</span><span>REGISTRAR ENERGÉTICO (+1)</span>';
+      } catch (err) {
+        console.error('Erro ao registrar energético:', err);
+        showToast('Erro ao salvar registro. Tente novamente.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    };
+
+    window.deleteEntry = async function (entryId) {
+      try {
+        if (state.useCloud && db && !entryId.startsWith('local_')) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'energy_logs', entryId));
+        } else {
+          state.entries = state.entries.filter((item) => item.id !== entryId);
+          saveToLocalStorage();
+          renderAll();
+        }
+        showToast('Registro removido do histórico.', 'info');
+      } catch (err) {
+        console.error('Erro ao excluir:', err);
+        showToast('Não foi possível remover o registro.', 'error');
+      }
+    };
+
+    // =========================================================================
+    // 7. CAPTURA DE FOTO (CÂMERA/GALERIA) + IDENTIFICAÇÃO POR IA GEMINI
+    // =========================================================================
+    window.handleCaptureCanPhoto = async function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const compressedPhoto = await compressImageToDataUrl(file, 260000);
+        state.pendingCanPhoto = compressedPhoto;
+
+        const previewBox = document.getElementById('capturedPhotoPreviewBox');
+        const thumb = document.getElementById('capturedPhotoThumb');
+        const statusTitle = document.getElementById('aiScanStatusTitle');
+        const statusSub = document.getElementById('aiScanStatusSub');
+
+        if (thumb && previewBox) {
+          thumb.src = compressedPhoto;
+          previewBox.classList.remove('hidden');
+        }
+
+        if (!state.geminiApiKey) {
+          if (statusTitle) statusTitle.textContent = '📸 Foto anexada (IA sem chave)';
+          if (statusSub) statusSub.textContent = 'Configure sua chave AIzaSy... no botão ⚙️ no topo para leitura automática.';
+          showToast('📷 Foto anexada! Cole a chave AIzaSy... em ⚙️ para ativar a IA.', 'info');
+          return;
+        }
+
+        if (statusTitle) statusTitle.textContent = '🤖 Identificando lata com IA...';
+        if (statusSub) statusSub.textContent = 'Lendo marca, sabor e volume da foto...';
+
+        const aiResult = await identifyCanWithGemini(compressedPhoto);
+        if (aiResult && aiResult.brand) {
+          // Normaliza a marca retornada para bater exatamente com os botões do formulário
+          const normalizedBrand = normalizeDetectedBrand(aiResult.brand);
+          selectBrand(normalizedBrand);
+
+          const detectedFlavor = (aiResult.flavor || '').trim() || 'Tradicional';
+          const flavorInputEl = document.getElementById('flavorInput');
+          if (flavorInputEl) {
+            flavorInputEl.value = detectedFlavor;
+          }
+
+          if (aiResult.volumeMl) {
+            const volSelect = document.getElementById('volumeSelect');
+            const options = Array.from(volSelect.options).map((o) => Number(o.value));
+            const closest = options.reduce((prev, curr) =>
+              Math.abs(curr - aiResult.volumeMl) < Math.abs(prev - aiResult.volumeMl) ? curr : prev
+            );
+            volSelect.value = String(closest);
+          }
+
+          if (statusTitle) {
+            statusTitle.textContent = `✅ IA detectou: ${normalizedBrand} • ${detectedFlavor}`;
+          }
+          if (statusSub) {
+            statusSub.textContent = 'Marca e sabor preenchidos! Clique em Registrar.';
+          }
+
+          if (normalizedBrand !== 'Monster') {
+            showToast(`🚨 IA detectou IMPOSTOR: ${normalizedBrand} (${detectedFlavor})!`, 'error');
+          } else {
+            showToast(`🤖 IA identificou: ${normalizedBrand} — ${detectedFlavor}!`, 'success');
+          }
+        } else {
+          const reason = state.lastAiError || 'Verifique a chave AIzaSy... em ⚙️';
+          if (statusTitle) statusTitle.textContent = '⚠️ Não foi possível ler a lata automaticamente';
+          if (statusSub) statusSub.textContent = reason;
+          showToast(`⚠️ IA: ${reason}`, 'error');
+        }
+      } catch (err) {
+        console.error('Erro ao capturar foto:', err);
+        showToast('Erro ao processar a foto da lata.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    function normalizeDetectedBrand(rawBrand) {
+      const lower = String(rawBrand || '').trim().toLowerCase();
+      if (lower.includes('monster')) return 'Monster';
+      if (lower.includes('baly')) return 'Baly';
+      if (lower.includes('red bull') || lower.includes('redbull')) return 'Red Bull';
+      return 'Outra Marca';
+    }
+
+    async function identifyCanWithGemini(dataUrl) {
+      const apiKey = (state.geminiApiKey || '').trim();
+      state.lastAiError = '';
+      if (!apiKey) {
+        state.lastAiError = 'Chave API vazia. Cole a chave AIzaSy... no botão 📅/⚙️ no topo.';
+        return null;
+      }
+
+      const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+      const mimeType = match ? match[1] : 'image/jpeg';
+      const base64Data = match ? match[2] : dataUrl.split(',')[1];
+      if (!base64Data) {
+        state.lastAiError = 'Imagem inválida para análise.';
+        return null;
+      }
+
+      const models = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: 'Você é um especialista em latas e garrafas de bebidas energéticas vendidas no Brasil. Observe atentamente a imagem (mesmo que esteja um pouco inclinada, longe ou cortada), leia os textos e identifique pelas cores e design do rótulo:\n1) "brand": deve ser EXATAMENTE uma destas 4 opções: "Monster", "Baly", "Red Bull" ou "Outra Marca".\n2) "flavor": escreva o sabor ou edição específica visível no rótulo ou identificada pela cor da lata (exemplos Monster: "Tradicional (Green)", "Zero Açúcar (Azul)", "Mango Loco", "Pipeline Punch", "Pacific Punch", "Ultra (Branco Zero)", "Ultra Paradise", "Ultra Violet", "Ultra Watermelon", "Ultra Fiesta", "Ultra Peachy Keen", "Khaotic", "Aussie Lemonade", "Dragon Tea"; exemplos Baly: "Tradicional", "Melancia", "Tropical", "Maçã Verde", "Morango e Pêssego", "Coco e Açaí"; exemplos Red Bull: "Tradicional", "Sugarfree", "Tropical", "Melancia", "Pitaya", "Coco e Açaí"). Nunca deixe vazio.\n3) "volumeMl": volume em ml como número inteiro (ex: 473, 250, 355, 500 ou 2000).'
+              },
+              {
+                inlineData: {
+                  mimeType,
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              brand: { type: 'STRING' },
+              flavor: { type: 'STRING' },
+              volumeMl: { type: 'INTEGER' }
+            },
+            required: ['brand', 'flavor', 'volumeMl']
+          }
+        }
+      };
+
+      for (const modelName of models) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            const errBody = await response.json().catch(() => ({}));
+            const apiMsg = errBody?.error?.message || `Erro HTTP ${response.status}`;
+            state.lastAiError = apiMsg;
+            console.warn(`Falha no modelo ${modelName}:`, apiMsg);
+            continue;
+          }
+
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleanedJson = rawText.replace(/```json\s*|```/gi, '').trim();
+          if (!cleanedJson) continue;
+
+          return JSON.parse(cleanedJson);
+        } catch (e) {
+          state.lastAiError = e?.message || 'Falha de conexão com a API Gemini.';
+        }
+      }
+      return null;
+    }
+
+    window.clearCapturedCanPhoto = function () {
+      state.pendingCanPhoto = null;
+      const previewBox = document.getElementById('capturedPhotoPreviewBox');
+      const thumb = document.getElementById('capturedPhotoThumb');
+      if (thumb) thumb.src = '';
+      if (previewBox) previewBox.classList.add('hidden');
+    };
+
+    // Preserva as dimensões originais exatas (sem redimensionar) e só ajusta qualidade se passar de maxBytes
+    async function compressImageToDataUrl(file, maxBytes = 300000) {
+      let sourceBlob = file;
+      const isHeic =
+        /heic|heif/i.test(file.type || '') ||
+        /\.(heic|heif)$/i.test(file.name || '');
+
+      if (isHeic && typeof window.heic2any === 'function') {
+        try {
+          showToast('🔄 Convertendo foto HEIC do iPhone...', 'info');
+          const converted = await window.heic2any({
+            blob: file,
+            toType: 'image/jpeg',
+            quality: 0.9
+          });
+          sourceBlob = Array.isArray(converted) ? converted[0] : converted;
+        } catch (heicErr) {
+          console.warn('Falha ao converter HEIC:', heicErr);
+        }
+      }
+
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const originalDataUrl = e.target.result;
+          if (!isHeic && sourceBlob.size <= maxBytes) {
+            resolve(originalDataUrl);
+            return;
+          }
+
+          const img = new Image();
+          img.onload = () => {
+            // Limita o lado maior a 1280px mantendo 100% da proporção original para evitar estouro de memória RAM no celular
+            const maxDimension = 1280;
+            let targetW = img.naturalWidth || img.width;
+            let targetH = img.naturalHeight || img.height;
+            if (targetW > maxDimension || targetH > maxDimension) {
+              const ratio = Math.min(maxDimension / targetW, maxDimension / targetH);
+              targetW = Math.round(targetW * ratio);
+              targetH = Math.round(targetH * ratio);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            let quality = 0.88;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            while (dataUrl.length * 0.75 > maxBytes && quality > 0.35) {
+              quality -= 0.1;
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            // Libera o buffer do canvas da memória imediatamente
+            canvas.width = 0;
+            canvas.height = 0;
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error('Formato de imagem não suportado pelo navegador.'));
+          img.src = originalDataUrl;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(sourceBlob);
+      });
+    }
+
+    // =========================================================================
+    // 8. RENDERIZAÇÃO DA INTERFACE E TELEMETRIA
+    // =========================================================================
+    function renderAll() {
+      updateStartDateUI();
+      const stats = computeChallengeStats();
+      renderHeroStats(stats);
+      renderSquadCards(stats);
+      renderImpostorsPanel();
+      renderQuickUserSelector();
+      renderFlavorChips();
+      renderTelemetryAndChart(stats);
+      renderBadges(stats.totalCans);
+      renderHistoryFeed();
+    }
+
+    function computeChallengeStats() {
+      const totalCans = state.entries.reduce((acc, item) => acc + (Number(item.quantity) || 1), 0);
+      const totalCaffeineMg = state.entries.reduce((acc, item) => acc + (Number(item.caffeineMg) || 0), 0);
+      const totalTaurineMg = state.entries.reduce((acc, item) => acc + (Number(item.taurineMg) || 0), 0);
+      const totalMl = state.entries.reduce((acc, item) => acc + (Number(item.volumeMl) || 473) * (Number(item.quantity) || 1), 0);
+
+      // Cálculo de dias do desafio anual (365 dias)
+      const start = new Date(state.startDate + 'T00:00:00');
+      const now = new Date();
+      const diffMs = Math.max(0, now - start);
+      const daysElapsed = Math.min(365, Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1));
+      const daysRemaining = Math.max(0, 365 - daysElapsed);
+
+      const remainingCans = Math.max(0, GOAL_TOTAL - totalCans);
+      const currentPace = totalCans / daysElapsed;
+      const requiredPace = daysRemaining > 0 ? remainingCans / daysRemaining : remainingCans;
+
+      // Por integrante
+      const byUser = {};
+      SQUAD_MEMBERS.forEach((m) => {
+        byUser[m.id] = { cans: 0, caffeineMg: 0, liters: 0 };
+      });
+
+      const brandCounts = {};
+      const activeDaysSet = new Set();
+
+      state.entries.forEach((entry) => {
+        const qty = Number(entry.quantity) || 1;
+        const normalizedUser = normalizeMemberName(entry.user);
+        if (byUser[normalizedUser]) {
+          byUser[normalizedUser].cans += qty;
+          byUser[normalizedUser].caffeineMg += Number(entry.caffeineMg) || 0;
+          byUser[normalizedUser].liters += ((Number(entry.volumeMl) || 473) * qty) / 1000;
+        }
+        brandCounts[entry.brand] = (brandCounts[entry.brand] || 0) + qty;
+        if (entry.createdAtMs) {
+          const d = new Date(entry.createdAtMs);
+          activeDaysSet.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+        }
+      });
+
+      let topBrand = 'Monster';
+      let maxBrandCount = 0;
+      Object.entries(brandCounts).forEach(([b, c]) => {
+        if (c > maxBrandCount) {
+          maxBrandCount = c;
+          topBrand = b;
+        }
+      });
+
+      return {
+        totalCans,
+        totalCaffeineMg,
+        totalTaurineMg,
+        totalMl,
+        daysElapsed,
+        daysRemaining,
+        remainingCans,
+        currentPace,
+        requiredPace,
+        byUser,
+        topBrand,
+        activeDaysCount: activeDaysSet.size
+      };
+    }
+
+    function renderHeroStats(stats) {
+      const padded = String(stats.totalCans).padStart(3, '0');
+      const pct = Math.min(100, (stats.totalCans / GOAL_TOTAL) * 100);
+
+      document.getElementById('totalCansHero').textContent = padded;
+      document.getElementById('percentageHero').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('voltageLabel').textContent = `${stats.totalCans}V / 1000V`;
+      document.getElementById('voltageProgressBar').style.width = `${Math.max(1.5, pct)}%`;
+
+      document.getElementById('daysRemainingStat').textContent = String(stats.daysRemaining);
+      document.getElementById('daysElapsedSub').textContent = `Dia ${stats.daysElapsed} / 365`;
+      document.getElementById('currentPaceStat').textContent = stats.currentPace.toFixed(2);
+      document.getElementById('requiredPaceStat').textContent = stats.requiredPace.toFixed(2);
+      document.getElementById('remainingCansSub').textContent = stats.remainingCans === 0 ? 'META BATIDA!' : `Faltam ${stats.remainingCans}`;
+
+      // Cabeçalho
+      document.getElementById('headerCaffeineDisplay').innerHTML = `${stats.totalCaffeineMg.toLocaleString('pt-BR')} <span class="text-[10px]">mg</span>`;
+      document.getElementById('headerTaurineDisplay').innerHTML = `${(stats.totalTaurineMg / 1000).toFixed(1)} <span class="text-[10px]">g</span>`;
+
+      // BPM simulado conforme carga elétrica
+      const bpm = Math.min(185, 72 + Math.round(stats.totalCans * 0.095));
+      document.getElementById('bpmDisplay').innerHTML = `${bpm} <span class="text-[10px]">BPM</span>`;
+
+      // Badge de estado
+      const badge = document.getElementById('statusBadgeHero');
+      if (stats.totalCans >= 1000) {
+        badge.textContent = 'INFARTO CONCLUÍDO 🏆💀';
+        badge.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold';
+      } else if (stats.totalCans >= 750) {
+        badge.textContent = 'SOBRECARGA CRÍTICA 🔥';
+        badge.className = 'px-2 py-0.5 rounded-full bg-orange-500 text-black font-bold';
+      } else if (stats.totalCans >= 500) {
+        badge.textContent = 'SUPER CHOQUE ATIVO ⚡';
+        badge.className = 'px-2 py-0.5 rounded-full bg-amber-400 text-black font-bold';
+      } else if (stats.totalCans >= 250) {
+        badge.textContent = 'ALTA VOLTAGEM 🔋';
+        badge.className = 'px-2 py-0.5 rounded-full bg-[#39ff14] text-black font-bold';
+      } else {
+        badge.textContent = 'CARREGANDO BATERIA';
+        badge.className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-200';
+      }
+    }
+
+    function renderSquadCards(stats = computeChallengeStats()) {
+      const container = document.getElementById('squadCardsContainer');
+      const total = Math.max(1, stats.totalCans);
+
+      // Descobrir líder atual
+      let leaderId = null;
+      let maxCans = 0;
+      SQUAD_MEMBERS.forEach((m) => {
+        const c = stats.byUser[m.id]?.cans || 0;
+        if (c > maxCans) {
+          maxCans = c;
+          leaderId = m.id;
+        }
+      });
+
+      container.innerHTML = SQUAD_MEMBERS.map((member) => {
+        const userStats = stats.byUser[member.id] || { cans: 0, caffeineMg: 0, liters: 0 };
+        const sharePct = stats.totalCans > 0 ? ((userStats.cans / total) * 100).toFixed(1) : '0.0';
+        const isSelected = state.selectedUser === member.id;
+        const isLeader = leaderId === member.id && maxCans > 0;
+
+        return `
+          <div onclick="selectUser('${member.id}')"
+               class="cursor-pointer rounded-3xl p-4 transition-all relative overflow-hidden border ${
+                 isSelected
+                   ? `bg-slate-900/95 ${member.borderClass} ring-2 ${member.ringClass} shadow-lg`
+                   : 'glass-panel border-slate-800/90 hover:border-slate-700'
+               }">
+            ${isLeader ? `<span class="absolute top-3 right-3 text-xs bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full font-mono font-bold">👑 LÍDER</span>` : ''}
+
+            <div class="flex items-center gap-3.5">
+              <!-- Avatar com botão de foto caso precise carregar/atualizar -->
+              <div class="relative shrink-0">
+                ${renderAvatarVisual(member, 'w-14 h-14')}
+                <label onclick="event.stopPropagation()" title="Trocar foto de ${member.name}" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-slate-900 hover:bg-[#39ff14] text-slate-200 hover:text-black border border-slate-700 flex items-center justify-center text-[11px] cursor-pointer shadow transition">
+                  📷
+                  <input type="file" accept="image/*" class="hidden" onchange="handleAvatarPhotoUpload('${member.id}', event)" />
+                </label>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-display font-bold text-lg text-white truncate">${member.name}</h3>
+                </div>
+                <p class="text-[11px] font-mono ${member.textClass}">${member.role}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-display font-extrabold text-3xl text-white leading-none">${userStats.cans}</p>
+                <p class="text-[10px] font-mono text-slate-400 mt-1">${sharePct}% squad</p>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+              <span>Cafeína: <strong class="text-slate-200">${userStats.caffeineMg.toLocaleString('pt-BR')} mg</strong></span>
+              <span class="${isSelected ? member.textClass + ' font-bold' : 'text-slate-500'}">
+                ${isSelected ? '● SELECIONADO' : 'Selecionar'}
+              </span>
+            </div>
+
+            <!-- Mini barra individual -->
+            <div class="mt-2 h-1.5 rounded-full bg-slate-950 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${sharePct}%; background-color: ${member.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // PAINEL DE IMPOSTORES (NÃO-MONSTER) COM RANKING
+    // =========================================================================
+    function renderImpostorsPanel() {
+      const grid = document.getElementById('impostorsGrid');
+      const totalEl = document.getElementById('impostorTotalCount');
+      const logsContainer = document.getElementById('impostorLogsContainer');
+      const logsList = document.getElementById('impostorLogsList');
+      if (!grid || !totalEl) return;
+
+      const impostorMap = {};
+      SQUAD_MEMBERS.forEach((m) => {
+        impostorMap[m.id] = { cans: 0, totalUserCans: 0, brands: {} };
+      });
+
+      let totalImpostorCans = 0;
+      const impostorEntries = [];
+
+      state.entries.forEach((entry) => {
+        const qty = Number(entry.quantity) || 1;
+        const user = normalizeMemberName(entry.user);
+        if (impostorMap[user]) {
+          impostorMap[user].totalUserCans += qty;
+        }
+        if (entry.brand && entry.brand !== 'Monster') {
+          totalImpostorCans += qty;
+          impostorEntries.push({ ...entry, user });
+          if (impostorMap[user]) {
+            impostorMap[user].cans += qty;
+            impostorMap[user].brands[entry.brand] = (impostorMap[user].brands[entry.brand] || 0) + qty;
+          }
+        }
+      });
+
+      totalEl.textContent = String(totalImpostorCans);
+
+      // Ordena integrantes para gerar o Ranking Oficial de Impostores (1º, 2º, 3º)
+      const rankedMembers = [...SQUAD_MEMBERS].sort((a, b) => {
+        const diff = (impostorMap[b.id]?.cans || 0) - (impostorMap[a.id]?.cans || 0);
+        if (diff !== 0) return diff;
+        return (impostorMap[b.id]?.totalUserCans || 0) - (impostorMap[a.id]?.totalUserCans || 0);
+      });
+
+      grid.innerHTML = rankedMembers.map((member, index) => {
+        const info = impostorMap[member.id] || { cans: 0, totalUserCans: 0, brands: {} };
+        const traitorPct = info.totalUserCans > 0 ? Math.round((info.cans / info.totalUserCans) * 100) : 0;
+        const isSuspect = info.cans > 0;
+        const rankPosition = index + 1;
+        const isFirstPlace = rankPosition === 1 && isSuspect;
+
+        const brandsBreakdown = Object.entries(info.brands)
+          .map(([b, c]) => `${b} (${c})`)
+          .join(' • ');
+
+        let rankBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold">✅ #FIEL MONSTER</span>`;
+        if (isFirstPlace) {
+          rankBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white font-mono text-[10px] font-extrabold animate-pulse">🥇 1º IMPOSTOR</span>`;
+        } else if (isSuspect && rankPosition === 2) {
+          rankBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono text-[10px] font-bold">🥈 2º LUGAR</span>`;
+        } else if (isSuspect && rankPosition === 3) {
+          rankBadge = `<span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/50 text-orange-300 font-mono text-[10px] font-bold">🥉 3º LUGAR</span>`;
+        }
+
+        return `
+          <div class="rounded-2xl p-4 border transition relative ${
+            isFirstPlace
+              ? 'bg-rose-950/45 border-rose-500/70 shadow-[0_0_20px_rgba(244,63,94,0.2)]'
+              : isSuspect
+              ? 'bg-amber-950/25 border-amber-500/40'
+              : 'bg-slate-950/80 border-slate-800/80'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center font-display font-extrabold text-sm ${
+                  isFirstPlace ? 'text-rose-400 border-rose-500/60' : isSuspect ? 'text-amber-300' : 'text-slate-400'
+                }">
+                  #${rankPosition}
+                </div>
+                ${renderAvatarVisual(member, 'w-10 h-10')}
+                <div class="min-w-0">
+                  <p class="font-display font-bold text-sm text-white truncate">${member.name}</p>
+                  <p class="text-[10px] font-mono text-slate-400">
+                    ${isSuspect ? `${traitorPct}% não-Monster` : '100% Fiel ao Monster'}
+                  </p>
+                </div>
+              </div>
+
+              ${rankBadge}
+            </div>
+
+            <div class="flex items-baseline justify-between pt-2 border-t border-slate-800/80">
+              <span class="text-[11px] font-mono text-slate-400 truncate max-w-[65%]">
+                ${brandsBreakdown || 'Nenhuma infração'}
+              </span>
+              <span class="font-display font-extrabold text-2xl ${isSuspect ? 'text-rose-400' : 'text-emerald-400'}">
+                ${info.cans} <span class="text-[10px] font-mono font-normal text-slate-400">latas</span>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (impostorEntries.length > 0 && logsContainer && logsList) {
+        logsContainer.classList.remove('hidden');
+        logsList.innerHTML = impostorEntries.slice(0, 6).map((item) => {
+          const d = item.createdAtMs ? new Date(item.createdAtMs) : new Date();
+          const timeStr = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-950/70 border border-rose-500/40 text-[11px] font-mono text-rose-200">
+              <span>🚨</span>
+              <strong class="text-white">${item.user}</strong>: ${item.brand} (${item.flavor}) • ${timeStr}
+            </span>
+          `;
+        }).join('');
+      } else if (logsContainer) {
+        logsContainer.classList.add('hidden');
+      }
+    }
+
+    function renderQuickUserSelector() {
+      const container = document.getElementById('quickUserSelector');
+      container.innerHTML = SQUAD_MEMBERS.map((member) => {
+        const isSelected = state.selectedUser === member.id;
+        return `
+          <button type="button" onclick="selectUser('${member.id}')"
+            class="py-3 px-2 rounded-2xl border font-display font-bold text-xs transition flex flex-col items-center justify-center gap-2 ${
+              isSelected
+                ? `bg-slate-900/95 ${member.borderClass} text-white ring-1 ${member.ringClass}`
+                : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white'
+            }">
+            ${renderAvatarVisual(member, 'w-11 h-11 rounded-full')}
+            <span class="truncate max-w-full">${member.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTelemetryAndChart(stats) {
+      document.getElementById('totalLitersStat').innerHTML = `${(stats.totalMl / 1000).toFixed(1)} <span class="text-xs font-normal">Litros</span>`;
+      document.getElementById('totalCaffeineGramsStat').innerHTML = `${(stats.totalCaffeineMg / 1000).toFixed(2)} <span class="text-xs font-normal">g</span>`;
+      document.getElementById('topBrandStat').textContent = stats.topBrand;
+      document.getElementById('streakStat').textContent = `${stats.activeDaysCount} dia${stats.activeDaysCount === 1 ? '' : 's'} ativo${stats.activeDaysCount === 1 ? '' : 's'}`;
+
+      const ctx = document.getElementById('squadChart');
+      if (!ctx) return;
+
+      const labels = SQUAD_MEMBERS.map((m) => m.name);
+      const dataValues = SQUAD_MEMBERS.map((m) => stats.byUser[m.id]?.cans || 0);
+      const colors = SQUAD_MEMBERS.map((m) => m.color);
+
+      if (chartInstance) {
+        chartInstance.data.datasets[0].data = dataValues;
+        chartInstance.update();
+      } else {
+        chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Energéticos',
+                data: dataValues,
+                backgroundColor: colors.map((c) => c + 'cc'),
+                borderColor: colors,
+                borderWidth: 2,
+                borderRadius: 10,
+                barThickness: 36
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0f1015',
+                borderColor: '#334155',
+                borderWidth: 1,
+                titleColor: '#fff',
+                bodyColor: '#39ff14'
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#cbd5e1', font: { family: 'Chakra Petch', weight: 'bold', size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(255,255,255,0.05)' },
+                ticks: { color: '#64748b', precision: 0, font: { family: 'JetBrains Mono', size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderBadges(totalCans) {
+      const grid = document.getElementById('badgesGrid');
+      let unlockedCount = 0;
+
+      grid.innerHTML = MILESTONE_BADGES.map((b) => {
+        const unlocked = totalCans >= b.target;
+        if (unlocked) unlockedCount++;
+
+        return `
+          <div class="rounded-2xl p-3.5 border text-center transition ${
+            unlocked
+              ? 'bg-[#39ff14]/10 border-[#39ff14]/45 shadow-[0_0_20px_rgba(57,255,20,0.1)]'
+              : 'bg-slate-950/60 border-slate-800/70 opacity-50 grayscale'
+          }">
+            <div class="text-2xl mb-1">${b.icon}</div>
+            <p class="font-display font-bold text-xs text-white">${b.title}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 leading-tight">${b.desc}</p>
+            <span class="inline-block mt-2 text-[9px] font-mono px-2 py-0.5 rounded-full ${
+              unlocked ? 'bg-[#39ff14] text-black font-bold' : 'bg-slate-800 text-slate-400'
+            }">
+              ${unlocked ? 'DESBLOQUEADA' : `${b.target} LATAS`}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('unlockedBadgesCounter').textContent = `${unlockedCount} / ${MILESTONE_BADGES.length} desbloqueadas`;
+    }
+
+    function renderHistoryFeed() {
+      const feed = document.getElementById('historyFeed');
+      const filtered = state.historyFilter === 'ALL'
+        ? state.entries
+        : state.entries.filter((e) => normalizeMemberName(e.user) === state.historyFilter);
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-800 text-slate-500">
+            <p class="text-3xl mb-2">⚡</p>
+            <p class="font-display font-bold text-sm text-slate-300">Nenhum energético registrado neste filtro ainda.</p>
+            <p class="text-xs mt-1">Abra a primeira lata e clique em <strong>Registrar +1 Energético</strong> acima!</p>
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = filtered.slice(0, 80).map((item) => {
+        const normalizedUser = normalizeMemberName(item.user);
+        const member = SQUAD_MEMBERS.find((m) => m.id === normalizedUser) || SQUAD_MEMBERS[2];
+        const brandProfile = BRAND_PROFILES[item.brand] || BRAND_PROFILES['Monster'];
+        const qty = Number(item.quantity) || 1;
+        const dateObj = item.createdAtMs ? new Date(item.createdAtMs) : new Date();
+        const formattedTime = dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) +
+          ' às ' +
+          dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/90 border border-slate-800/90 hover:border-slate-700 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${member.bgClass} border ${member.borderClass} flex items-center justify-center font-display font-bold text-sm ${member.textClass} shrink-0">
+                +${qty}
+              </div>
+
+              ${item.photoDataUrl ? `
+                <img src="${item.photoDataUrl}" alt="Foto do registro" class="w-11 h-11 rounded-xl object-contain bg-black border border-slate-700 shrink-0" />
+              ` : ''}
+
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-bold text-sm text-white">${normalizedUser}</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded-full border ${brandProfile.badgeColor}">
+                    ${brandProfile.icon} ${item.brand}
+                  </span>
+                  <span class="text-xs text-slate-300 truncate">• ${escapeHtml(item.flavor || 'Tradicional')}</span>
+                </div>
+                <p class="text-[11px] font-mono text-slate-500 mt-0.5">
+                  ${formattedTime} • ${item.volumeMl || 473}ml • ${item.caffeineMg || 160}mg cafeína${item.observation ? ` • 📝 ${escapeHtml(item.observation)}` : ''}
+                </p>
+              </div>
+            </div>
+
+            <button onclick="deleteEntry('${item.id}')" title="Remover registro" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. CONFIGURAÇÕES DE DATA, WHATSAPP & CELEBRAÇÕES
+    // =========================================================================
+    function updateStartDateUI() {
+      const [y, m, d] = state.startDate.split('-');
+      document.getElementById('startDateLabel').textContent = `Início: ${d}/${m}/${y}`;
+      document.getElementById('challengeStartDateInput').value = state.startDate;
+    }
+
+    window.openSettingsModal = function () {
+      const keyInput = document.getElementById('geminiApiKeyInput');
+      if (keyInput) keyInput.value = state.geminiApiKey || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+
+    window.closeSettingsModal = function () {
+      document.getElementById('settingsModal').classList.add('hidden');
+    };
+
+    window.saveChallengeSettings = async function () {
+      const newDate = document.getElementById('challengeStartDateInput').value;
+      const newApiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      if (!newDate) return;
+
+      state.startDate = newDate;
+      state.geminiApiKey = newApiKey;
+      localStorage.setItem('monster_1000_gemini_key_v1', newApiKey);
+      saveToLocalStorage();
+      renderAll();
+      closeSettingsModal();
+
+      if (state.useCloud && db) {
+        try {
+          await setDoc(
+            doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'challengeConfig'),
+            { startDate: newDate, geminiApiKey: newApiKey, updatedAtMs: Date.now() },
+            { merge: true }
+          );
+          showToast('Configurações e chave IA atualizadas para todo o squad!', 'success');
+        } catch (e) {
+          console.error(e);
+        }
+      } else {
+        showToast('Configurações atualizadas!', 'success');
+      }
+    };
+
+    window.copySquadSummary = function () {
+      const stats = computeChallengeStats();
+      const pct = ((stats.totalCans / GOAL_TOTAL) * 100).toFixed(1);
+      const lines = [
+        `⚡ *DESAFIO 1 A 1000 ENERGÉTICOS* ⚡`,
+        `🔋 Progresso: *${stats.totalCans} / 1000* (${pct}%)`,
+        `📅 Dia ${stats.daysElapsed}/365 • Ritmo: ${stats.currentPace.toFixed(2)} latas/dia`,
+        ``,
+        `🏆 *Placar do Squad:*`,
+        ...SQUAD_MEMBERS.map((m) => `• ${m.name}: *${stats.byUser[m.id]?.cans || 0}* latas`),
+        ``,
+        `⚡ Cafeína acumulada: ${(stats.totalCaffeineMg / 1000).toFixed(2)}g`
+      ];
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+
+      showToast('📋 Placar copiado! Cole direto no WhatsApp do grupo.', 'success');
+    };
+
+    function checkMilestoneCelebration(oldTotal, newTotal) {
+      const crossed = MILESTONE_BADGES.find((b) => oldTotal < b.target && newTotal >= b.target);
+      if (crossed && typeof confetti === 'function') {
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#39ff14', '#f43f5e', '#06b6d4', '#ffffff']
+        });
+        showToast(`🏅 CONQUISTA DESBLOQUEADA: ${crossed.title} (${crossed.target} latas)!`, 'success');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const borderStyle =
+        type === 'success'
+          ? 'border-[#39ff14]/60 text-white'
+          : type === 'error'
+          ? 'border-rose-500/60 text-rose-200'
+          : 'border-cyan-500/50 text-cyan-100';
+
+      el.className = `pointer-events-auto glass-panel px-4 py-3 rounded-2xl border ${borderStyle} shadow-xl text-xs font-medium transition-all duration-300 translate-y-0 opacity-100`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 10. INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      initBackend();
+    });
+  </script>
+</body>
+</html>
