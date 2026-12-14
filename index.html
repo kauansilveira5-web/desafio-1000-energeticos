@@ -1141,13 +1141,30 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
+    function formatDateFromMs(ms) {
+      const dt = new Date(Number(ms));
+      if (isNaN(dt.getTime())) return getTodayLocalISO();
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
     function getEntryDateISO(entry) {
       if (entry && entry.dateISO && /^\d{4}-\d{2}-\d{2}/.test(entry.dateISO)) {
         return entry.dateISO.slice(0, 10);
       }
       if (entry && entry.createdAtMs) {
-        const dt = new Date(Number(entry.createdAtMs));
-        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        return formatDateFromMs(Number(entry.createdAtMs));
+      }
+      if (entry && entry.createdAt) {
+        if (typeof entry.createdAt.toMillis === 'function') {
+          return formatDateFromMs(entry.createdAt.toMillis());
+        }
+        if (typeof entry.createdAt.seconds === 'number') {
+          return formatDateFromMs(entry.createdAt.seconds * 1000);
+        }
+        const parsedMs = Date.parse(entry.createdAt);
+        if (!isNaN(parsedMs)) {
+          return formatDateFromMs(parsedMs);
+        }
       }
       return getTodayLocalISO();
     }
@@ -1182,6 +1199,11 @@
         toast.style.transform = 'translateY(-6px)';
         setTimeout(() => toast.remove(), 300);
       }, 3600);
+    }
+
+    function getEntryPhoto(entry) {
+      if (!entry) return '';
+      return entry.photoUrl || entry.photoDataUrl || '';
     }
 
     window.handleSmartImageFallback = function (imgEl) {
@@ -1428,7 +1450,7 @@
     // 5. FIREBASE FIRESTORE & MULTIPLAYER EM TEMPO REAL
     // =========================================================================
     function getEntriesCollectionRef() {
-      return collection(db, 'artifacts', appId, 'public', 'data', 'entries');
+      return collection(db, 'artifacts', appId, 'public', 'data', 'energy_logs');
     }
 
     function getSettingsDocRef() {
@@ -3062,7 +3084,7 @@
       if (!grid) return;
 
       const withPhotos = state.entries.filter((e) => {
-        if (!e.photoUrl) return false;
+        if (!getEntryPhoto(e)) return false;
         if (state.galleryFilter === 'Monster') return (e.brand || 'Monster') === 'Monster';
         if (state.galleryFilter === 'Impostors') return (e.brand || 'Monster') !== 'Monster';
         return true;
@@ -3083,7 +3105,7 @@
           <div onclick="openPhotoViewer(this.querySelector('img').src)"
             class="cursor-pointer group rounded-2xl p-2.5 bg-slate-950/90 border ${isImpostor ? 'border-rose-500/50' : 'border-slate-800 hover:border-[#39ff14]/50'} transition flex flex-col justify-between gap-2">
             <div class="aspect-square rounded-xl overflow-hidden bg-black relative">
-              <img src="${escapeHtml(e.photoUrl)}" alt="${escapeHtml(e.flavor || 'Lata')}"
+              <img src="${escapeHtml(getEntryPhoto(e))}" alt="${escapeHtml(e.flavor || 'Lata')}"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               ${isImpostor ? '<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-rose-600/90 text-white text-[9px] font-mono font-bold">🚨 IMP</span>' : ''}
             </div>
@@ -3196,8 +3218,8 @@
         return `
           <div class="rounded-2xl bg-slate-950/85 border ${isImpostor ? 'border-rose-500/40' : 'border-slate-800 hover:border-slate-700'} p-3.5 flex items-center justify-between gap-3 transition">
             <div class="flex items-center gap-3 min-w-0">
-              ${e.photoUrl ? `
-                <img src="${escapeHtml(e.photoUrl)}" alt="Foto" onclick="openPhotoViewer(this.src)"
+              ${getEntryPhoto(e) ? `
+                <img src="${escapeHtml(getEntryPhoto(e))}" alt="Foto" onclick="openPhotoViewer(this.src)"
                   class="w-12 h-12 rounded-xl object-cover border border-slate-700 cursor-pointer shrink-0 bg-black" />
               ` : `
                 <div class="w-12 h-12 rounded-xl ${isImpostor ? 'bg-rose-500/15 border-rose-500/40 text-rose-300' : 'bg-[#39ff14]/10 border-[#39ff14]/30 text-[#39ff14]'} border flex items-center justify-center font-display font-extrabold text-sm shrink-0">
